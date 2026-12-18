@@ -12,7 +12,7 @@ import ui
 from ui import (W, H, MARGIN, CONTENT_Y, FOOTER_Y, BACK, BG, PANEL, PANEL_HI, ACCENT, TEXT, DIM, FAINT, GOOD,
                 WARN, BAD, Item, ListScreen, Screen, draw_text, draw_wrapped, rrect, dot)
 
-REPO = 'github.com/joshmichael/moonlight-pi-setup'
+REPO = 'github.com/joshmichael/moonbox-pi'
 ANSI_RE = re.compile(r'\x1b\[[0-9;]*[A-Za-z]')
 
 SPEAKER_OPTIONS = [
@@ -770,7 +770,7 @@ class UpdatesScreen(ListScreen):
                       'takes a few minutes.'),
             Item('This setup', self._setup, key='setup', detail=detail, detail_color=color,
                  spinner=self.checking_latest,
-                 desc='This menu and the Moonlight Pi setup, from GitHub. Your settings are kept. Version '
+                 desc='This menu and the Moonbox Pi setup, from GitHub. Your settings are kept. Version '
                       '%s is installed.' % current),
         ])
 
@@ -969,7 +969,7 @@ class UninstallScreen(ListScreen):
     def _done(self, ok, err):
         if not ok:
             self.app.message("The uninstall didn't finish",
-                             '%s Finish it over SSH with: ~/.local/share/moonlight-pi-setup/moonlight-pi-setup.sh '
+                             '%s Finish it over SSH with: ~/.local/share/moonbox-pi/moonbox-pi.sh '
                              '--uninstall' % err)
             return
         self.app.push(UninstalledScreen(self.app))
@@ -1134,7 +1134,7 @@ class QuickSetup:
             return on_off(st.get(key, default) == '1')
 
         if name == 'welcome':
-            return page('Welcome to your Moonlight Pi',
+            return page('Welcome to your Moonbox Pi',
                         "A few quick questions to finish setting up. It takes about a minute, and you can change "
                         "any of it later in Settings.",
                         [('start', 'Start', '', ''),

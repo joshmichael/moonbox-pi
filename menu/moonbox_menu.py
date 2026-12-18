@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Moonlight Pi menu: controllers (Bluetooth), Wi-Fi, settings and power, on the TV.
+"""Moonbox Pi menu: controllers (Bluetooth), Wi-Fi, settings and power, on the TV.
 
 Shown by the auto-start loop in ~/.bash_profile when Moonlight closes (and at
 boot when the Pi is offline, has no controller, or hasn't had its Quick setup
@@ -9,7 +9,7 @@ Exit codes: 0 = start Moonlight, 10 = command line, 20 = restarting/shutting
 down. Anything else means the menu failed, and the loop falls back to the
 plain prompt.
 
-Installed by moonlight-pi-setup.
+Installed by moonbox-pi.
 """
 import argparse
 import json
@@ -37,14 +37,14 @@ from ui import (W, H, MARGIN, CONTENT_Y, FOOTER_Y, HEADER_Y, BACK, BG, PANEL, AC
                 GOOD, WARN, BAD, WHITE, Item, ListScreen, Screen, Dialog, KeyboardScreen, draw_text, draw_wrapped,
                 rrect, dot)
 
-log = logging.getLogger('moonlight-menu')
+log = logging.getLogger('moonbox-menu')
 
 EXIT_MOONLIGHT = 0
 EXIT_SHELL = 10
 EXIT_POWER = 20
 
-PHONE_SERVICE = 'moonlight-wifi-setup.service'
-PHONE_STATUS = '/run/moonlight-wifi-setup/status.json'
+PHONE_SERVICE = 'moonbox-wifi-setup.service'
+PHONE_STATUS = '/run/moonbox-wifi-setup/status.json'
 
 # Holding a direction (or delete on the keyboard) repeats it after REPEAT_DELAY
 # seconds, every REPEAT_RATE seconds.
@@ -1577,7 +1577,7 @@ class PowerScreen(ListScreen):
 
 # ---------------------------------------------------------------------------
 def main():
-    p = argparse.ArgumentParser(description='Moonlight Pi menu')
+    p = argparse.ArgumentParser(description='Moonbox Pi menu')
     p.add_argument('--boot', action='store_true', help='decide at boot whether the menu is needed')
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s: %(message)s')

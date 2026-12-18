@@ -1,6 +1,6 @@
-# moonlight-pc-setup.ps1
+# moonbox-pc-setup.ps1
 #
-# Sets up the gaming PC to go with moonlight-pi-setup:
+# Sets up the gaming PC to go with Moonbox Pi:
 #   - USB sharing (optional): USB devices plugged into the Pi, like a wired
 #     controller, come to this PC while you stream, as if they were plugged in
 #     here. Installs usbip-win2 (the Windows side of USB/IP), finds the Pi, and
@@ -12,7 +12,7 @@
 #   - Tailscale (optional), to stream when you're away from home.
 #
 # Run it in PowerShell on the gaming PC as your normal user (not as admin):
-#   irm https://raw.githubusercontent.com/joshmichael/moonlight-pi-setup/main/windows/moonlight-pc-setup.ps1 | iex
+#   irm https://raw.githubusercontent.com/joshmichael/moonbox-pi/main/windows/moonbox-pc-setup.ps1 | iex
 #
 # Safe to run again: it checks and repairs what's set up, and can remove USB
 # sharing from this PC.
@@ -21,9 +21,9 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'      # Windows PowerShell downloads slowly while showing progress
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$PcSetupVersion = '2.1.0'
-$IssuesUrl = 'https://github.com/joshmichael/moonlight-pi-setup/issues'
-$RawUrl = 'https://raw.githubusercontent.com/joshmichael/moonlight-pi-setup/main'
+$PcSetupVersion = '3.0.0'
+$IssuesUrl = 'https://github.com/joshmichael/moonbox-pi/issues'
+$RawUrl = 'https://raw.githubusercontent.com/joshmichael/moonbox-pi/main'
 
 # usbip-win2 (https://github.com/vadimgrn/usbip-win2): a tested version, checked
 # against its SHA-256 before it's run. Newer versions are only used once tested.
@@ -39,24 +39,24 @@ $UsbipDir = Join-Path $env:ProgramFiles 'USBip'
 $UsbipExe = Join-Path $UsbipDir 'usbip.exe'
 $UsbipPort = 3240
 
-$AppDir = Join-Path $env:LOCALAPPDATA 'Programs\moonlight-pi-setup'
-$HelperName = 'moonlight-usb-helper.ps1'
+$AppDir = Join-Path $env:LOCALAPPDATA 'Programs\moonbox-pi'
+$HelperName = 'moonbox-usb-helper.ps1'
 $HelperPath = Join-Path $AppDir $HelperName
 $ConfigPath = Join-Path $AppDir 'usb-sharing.json'
 $HelperLog = Join-Path $AppDir 'usb-helper.log'
 $InstalledMarker = Join-Path $AppDir 'installed-usbip-win2'    # this setup installed usbip-win2
-$StartupLink = Join-Path ([Environment]::GetFolderPath('Startup')) 'Moonlight Pi USB sharing.lnk'
+$StartupLink = Join-Path ([Environment]::GetFolderPath('Startup')) 'Moonbox Pi USB sharing.lnk'
 $Conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
 $PowerShellExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 
 # Sign-in screens: a Windows service, compiled here from its C# source with the
 # compiler that comes with Windows (.NET Framework 4). It runs as SYSTEM, so it
 # and its folders can only be changed by administrators.
-$AgentService = 'MoonlightPiSecureScreens'
-$AgentSourceName = 'moonlight-secure-screen.cs'
-$AgentDir = Join-Path $env:ProgramFiles 'moonlight-pi-setup'
-$AgentExe = Join-Path $AgentDir 'moonlight-secure-screen.exe'
-$AgentDataDir = Join-Path $env:ProgramData 'moonlight-pi-setup'
+$AgentService = 'MoonboxPiSecureScreens'
+$AgentSourceName = 'moonbox-secure-screen.cs'
+$AgentDir = Join-Path $env:ProgramFiles 'moonbox-pi'
+$AgentExe = Join-Path $AgentDir 'moonbox-secure-screen.exe'
+$AgentDataDir = Join-Path $env:ProgramData 'moonbox-pi'
 $AgentConfig = Join-Path $AgentDataDir 'secure-screen.conf'
 $AgentLog = Join-Path $AgentDataDir 'secure-screen.log'
 $AgentPort = 3241
@@ -180,7 +180,7 @@ function Install-Usbip {
         throw "usbip-win2 didn't install (exit code $($p.ExitCode)). Its log is at $log"
     }
     New-Item -ItemType Directory -Force -Path $AppDir | Out-Null
-    Set-Content -LiteralPath $InstalledMarker -Value 'usbip-win2 was installed by the moonlight-pi-setup PC setup.'
+    Set-Content -LiteralPath $InstalledMarker -Value 'usbip-win2 was installed by the Moonbox Pi PC setup.'
     $script:RestartNeeded = $true
     Write-Ok "Installed usbip-win2 $UsbipVersion"
 }
@@ -271,7 +271,7 @@ function Skip-DnsName([byte[]]$Data, [int]$Index) {
     return $Index + 1
 }
 
-# The Pi's own name (like moonlight-pi), asked from the Pi itself: Raspberry Pi
+# The Pi's own name (like moonbox-pi), asked from the Pi itself: Raspberry Pi
 # OS answers name questions sent straight to it (mDNS), when routers often
 # don't know the name.
 function Get-MdnsName([string]$Address) {
@@ -472,7 +472,7 @@ function Install-Helper {
     $s.Arguments = Get-HelperArguments
     $s.WorkingDirectory = $AppDir
     $s.WindowStyle = 7
-    $s.Description = 'Moonlight Pi USB sharing (moonlight-pi-setup)'
+    $s.Description = 'Moonbox Pi USB sharing'
     $s.Save()
     Start-Helper
     Write-Ok 'The USB sharing helper starts hidden when you log in, and is running now'
@@ -578,7 +578,7 @@ function ConvertTo-Quoted([string]$Text) { return "'" + $Text.Replace("'", "''")
 # Runs PowerShell commands as administrator (Windows asks for permission once).
 # Returns $true if they finished; otherwise what went wrong is in $script:ElevatedError.
 function Invoke-Elevated([string]$Commands) {
-    $result = Join-Path $env:TEMP ('moonlight-setup-{0}.txt' -f [guid]::NewGuid().ToString('N'))
+    $result = Join-Path $env:TEMP ('moonbox-setup-{0}.txt' -f [guid]::NewGuid().ToString('N'))
     $q = ConvertTo-Quoted $result
     $script = "`$ErrorActionPreference = 'Stop'`ntry {`n$Commands`nSet-Content -LiteralPath $q -Value 'OK'`n} " +
               "catch {`nSet-Content -LiteralPath $q -Value `$_.Exception.Message`n}"
@@ -613,7 +613,7 @@ function Find-PisByHello([string[]]$Known) {
         $udp.EnableBroadcast = $true
         try { [void]$udp.Client.IOControl(-1744830452, [byte[]](0, 0, 0, 0), $null) } catch {}
         $udp.Client.ReceiveTimeout = 250
-        $hello = [Text.Encoding]::ASCII.GetBytes('moonlight-pi-setup hello 1')
+        $hello = [Text.Encoding]::ASCII.GetBytes('moonbox-pi hello 1')
         $targets = @(Get-LocalSubnets | ForEach-Object { "$_.255" }) + @($Known | Where-Object { $_ }) + '255.255.255.255'
         foreach ($t in ($targets | Sort-Object -Unique)) {
             try { [void]$udp.Send($hello, $hello.Length, $t, $AgentPort) } catch {}
@@ -623,7 +623,7 @@ function Find-PisByHello([string[]]$Known) {
             $from = New-Object System.Net.IPEndPoint([System.Net.IPAddress]::Any, 0)
             try { $data = $udp.Receive([ref]$from) } catch { continue }
             $text = [Text.Encoding]::ASCII.GetString($data)
-            $re = '^moonlight-pi-setup pi 1(?: name=([A-Za-z0-9._-]{1,63}))?(?: tailscale=(100\.[0-9.]{3,11}))?\s*$'
+            $re = '^moonbox-pi pi 1(?: name=([A-Za-z0-9._-]{1,63}))?(?: tailscale=(100\.[0-9.]{3,11}))?\s*$'
             if ($text -match $re) {
                 $found[$from.Address.ToString()] = [pscustomobject]@{
                     name = "$($Matches[1])"; address = $from.Address.ToString(); tailscale = "$($Matches[2])" }
@@ -649,7 +649,7 @@ function Get-AgentPis($Answered) {
 }
 
 function Get-AgentSource {
-    $dir = Join-Path $env:TEMP ('moonlight-agent-{0}' -f [guid]::NewGuid().ToString('N'))
+    $dir = Join-Path $env:TEMP ('moonbox-agent-{0}' -f [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null
     $path = Join-Path $dir $AgentSourceName
     # From next to this script when it's run from a copy of the project, otherwise from GitHub.
@@ -667,7 +667,7 @@ function Install-SecureScreenAgent {
     $known = @(Read-UsbConfig | ForEach-Object { $_.address; $_.tailscale } | Where-Object { $_ })
     $answered = @(Find-PisByHello $known | Where-Object { -not (Test-TailscaleIp $_.address) })
     $conf = Join-Path (Split-Path -Parent $source) 'secure-screen.conf'
-    $lines = @('# The Moonlight Pis this PC tells about its sign-in and UAC screens:',
+    $lines = @('# The Moonbox Pis this PC tells about its sign-in and UAC screens:',
                '# name, home address, Tailscale address (- if none). Kept up to date by the service.')
     Set-Content -LiteralPath $conf -Value ($lines + @(Get-AgentPis $answered)) -Encoding ASCII
     Write-Info 'Installing the service (Windows asks for permission)...'
@@ -704,8 +704,8 @@ if (Get-ChildItem -LiteralPath `$data -Force) { & icacls.exe (Join-Path `$data '
 `$known = Join-Path `$data 'secure-screen.conf'
 if (-not (Test-Path -LiteralPath `$known)) { Copy-Item -LiteralPath $(ConvertTo-Quoted $conf) -Destination `$known }
 if (-not `$svc) {
-    New-Service -Name `$name -BinaryPathName ('"' + `$exe + '"') -DisplayName 'Moonlight Pi secure screens' -StartupType Automatic ``
-        -Description 'Tells your Moonlight Pi when Windows shows its lock, sign-in or UAC screens, so every controller works on them (moonlight-pi-setup).' | Out-Null
+    New-Service -Name `$name -BinaryPathName ('"' + `$exe + '"') -DisplayName 'Moonbox Pi secure screens' -StartupType Automatic ``
+        -Description 'Tells your Moonbox Pi when Windows shows its lock, sign-in or UAC screens, so every controller works on them.' | Out-Null
 }
 & sc.exe failure `$name reset= 86400 actions= restart/60000/restart/60000/restart/60000 | Out-Null
 } finally {
@@ -810,8 +810,8 @@ function Install-Tailscale {
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
-function Invoke-MoonlightPcSetup {
-    Write-Host "Moonlight PC Setup $PcSetupVersion (for moonlight-pi-setup)" -ForegroundColor White
+function Invoke-MoonboxPcSetup {
+    Write-Host "Moonbox Pi PC setup $PcSetupVersion" -ForegroundColor White
     try {
         Set-UpUsbSharing
         Set-UpSignInScreens
@@ -834,4 +834,4 @@ function Invoke-MoonlightPcSetup {
     }
 }
 
-Invoke-MoonlightPcSetup
+Invoke-MoonboxPcSetup

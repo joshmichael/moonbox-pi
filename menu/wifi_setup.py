@@ -6,10 +6,10 @@ the phone opens a setup page (phones do this by themselves on networks like
 this), and the user picks their Wi-Fi and types the password. The Pi then
 joins that network and this service exits.
 
-Runs as root, started from the Moonlight menu as moonlight-wifi-setup.service.
-Progress is written to /run/moonlight-wifi-setup/status.json for the menu.
+Runs as root, started from the TV menu as moonbox-wifi-setup.service.
+Progress is written to /run/moonbox-wifi-setup/status.json for the menu.
 
-Installed by moonlight-pi-setup.
+Installed by moonbox-pi.
 """
 import html
 import json
@@ -29,11 +29,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import network  # noqa: E402
 from network import HOTSPOT_NAME, NetworkError, run  # noqa: E402
 
-log = logging.getLogger('moonlight-wifi-setup')
+log = logging.getLogger('moonbox-wifi-setup')
 
-STATUS_DIR = '/run/moonlight-wifi-setup'
+STATUS_DIR = '/run/moonbox-wifi-setup'
 STATUS_FILE = os.path.join(STATUS_DIR, 'status.json')
-DNSMASQ_CONF = '/etc/NetworkManager/dnsmasq-shared.d/moonlight-wifi-setup.conf'
+DNSMASQ_CONF = '/etc/NetworkManager/dnsmasq-shared.d/moonbox-wifi-setup.conf'
 HOTSPOT_IP = '10.42.0.1'
 URL = 'http://%s' % HOTSPOT_IP
 IDLE_TIMEOUT = 15 * 60
@@ -66,7 +66,7 @@ def hotspot_ssid():
                     suffix = line.split(':')[1].strip()[-4:].upper()
     except OSError:
         pass
-    return 'Moonlight-Setup-' + (suffix or secrets.token_hex(2).upper())
+    return 'Moonbox-Setup-' + (suffix or secrets.token_hex(2).upper())
 
 
 class Hotspot:
@@ -100,7 +100,7 @@ class Hotspot:
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moonlight Pi Wi-Fi setup</title>
+<title>Moonbox Pi Wi-Fi setup</title>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0d0f15;color:#eceff5;
 margin:0;padding:24px;line-height:1.45}
@@ -161,7 +161,7 @@ def form_body(networks, error):
     rows.append('<label class="net"><input type="radio" name="ssid" value="__other__"%s>'
                 '<span class="name">Other (hidden) network…</span></label>' % ('' if networks else ' checked'))
     err = '<p class="err">Couldn\'t connect: %s</p>' % html.escape(error) if error else ''
-    return """<h1>Connect your Moonlight Pi to Wi-Fi</h1>
+    return """<h1>Connect your Moonbox Pi to Wi-Fi</h1>
 %s<p>Choose the network the Pi should join, and type its password.</p>
 <form method="post" action="/connect">
 <label>Network</label>
@@ -192,7 +192,7 @@ class Portal:
         portal = self
 
         class Handler(BaseHTTPRequestHandler):
-            server_version = 'MoonlightPi'
+            server_version = 'MoonboxPi'
 
             def log_message(self, fmt, *args):
                 log.debug('http: ' + fmt, *args)
@@ -297,7 +297,7 @@ def main():
             time.sleep(2)
 
         with open(DNSMASQ_CONF, 'w') as f:
-            f.write('# Written by moonlight-wifi-setup while phone setup runs: every name points at the Pi,\n'
+            f.write('# Written by moonbox-wifi-setup while phone setup runs: every name points at the Pi,\n'
                     '# so phones open the setup page by themselves.\naddress=/#/%s\n' % HOTSPOT_IP)
         password = ''.join(secrets.choice(PASSWORD_CHARS) for _ in range(8))
         hotspot = Hotspot(net.wifi_dev, hotspot_ssid(), password)

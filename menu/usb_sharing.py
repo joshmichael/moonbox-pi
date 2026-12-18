@@ -3,7 +3,7 @@
 Moonlight is streaming, with USB/IP (Linux's usbip-host driver and usbipd).
 
 The menu imports this to list the devices and ports, and to explain what
-happens to each device. Run as root by moonlight-usb-sharing.service
+happens to each device. Run as root by moonbox-usb-sharing.service
 (`usb_sharing.py serve`), it watches Moonlight's log, shares the devices when a
 stream starts and gives them back to the Pi when it ends.
 
@@ -15,7 +15,7 @@ PC isn't ready, the devices stay on the Pi and work through Moonlight as usual.
 Moonlight's controller shortcut for ending a stream keeps working for
 controllers on the PC: see usb_combo.py.
 
-Installed by moonlight-pi-setup.
+Installed by moonbox-pi.
 """
 import glob
 import ipaddress
@@ -34,20 +34,20 @@ import usb_combo
 
 SYS_USB = '/sys/bus/usb/devices'
 UDEV_DATA = '/run/udev/data'
-STATE_DIR = '/var/lib/moonlight-pi-setup'
+STATE_DIR = '/var/lib/moonbox-pi'
 CONFIG = STATE_DIR + '/usb-sharing.conf'       # written by the settings helper
 SEEN = STATE_DIR + '/usb-seen.json'            # devices the Pi has seen, for the menu
-STATUS = '/run/moonlight-usb-sharing/status.json'
+STATUS = '/run/moonbox-usb-sharing/status.json'
 # Announced on the home network (mDNS), for the PC's helper: which mode the PC
 # receives each device in.
-AVAHI_SERVICE = '/etc/avahi/services/moonlight-usb-sharing.service'
+AVAHI_SERVICE = '/etc/avahi/services/moonbox-usb-sharing.service'
 MOONLIGHT_LOG = '/tmp/moonlight.log'
 MODEL_FILE = '/proc/device-tree/model'
 USB_IDS = ('/usr/share/misc/usb.ids', '/usr/share/hwdata/usb.ids', '/var/lib/usbutils/usb.ids')
 
 USBIP_PORT = 3240
 READY_SECONDS = 30          # a PC is ready if its helper asked within this long
-NFT_TABLE = 'moonlight_usb'
+NFT_TABLE = 'moonbox_usb'
 TAILSCALE_NETS = (ipaddress.ip_network('100.64.0.0/10'), ipaddress.ip_network('fd7a:115c:a1e0::/48'))
 SEEN_MAX = 40
 
@@ -484,9 +484,9 @@ def announce(modes):
     txt = ['v=1'] + ['%s=%s' % kv for kv in sorted(modes.items())]
     xml = ('<?xml version="1.0" standalone="no"?>\n'
            '<!DOCTYPE service-group SYSTEM "avahi-service.dtd">\n'
-           '<!-- Installed by moonlight-pi-setup: USB sharing, for the PC\'s helper. -->\n'
+           '<!-- Installed by moonbox-pi: USB sharing, for the PC\'s helper. -->\n'
            '<service-group>\n  <name replace-wildcards="yes">%h</name>\n  <service>\n'
-           '    <type>_moonlight-usb._tcp</type>\n    <port>' + str(USBIP_PORT) + '</port>\n' +
+           '    <type>_moonbox-usb._tcp</type>\n    <port>' + str(USBIP_PORT) + '</port>\n' +
            ''.join('    <txt-record>%s</txt-record>\n' % t for t in txt) +
            '  </service>\n</service-group>\n')
     write_text(AVAHI_SERVICE, xml)

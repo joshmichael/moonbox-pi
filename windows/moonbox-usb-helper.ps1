@@ -1,9 +1,9 @@
-# moonlight-usb-helper.ps1
+# moonbox-usb-helper.ps1
 #
-# Installed by the moonlight-pi-setup PC setup (moonlight-pc-setup.ps1), and
+# Installed by the Moonbox Pi PC setup (moonbox-pc-setup.ps1), and
 # started hidden when you log in to Windows.
 #
-# Every 2 seconds it asks your Moonlight Pi which USB devices it's sharing,
+# Every 2 seconds it asks your Moonbox Pi which USB devices it's sharing,
 # and attaches them with usbip-win2, so they work on this PC as if they were
 # plugged into it. The Pi only shares them while it's streaming to this PC, and
 # takes them back when the stream ends: they then disappear from this PC by
@@ -36,7 +36,7 @@ function Write-Log([string]$Text) {
 }
 
 # Only one copy per user.
-$mutex = New-Object System.Threading.Mutex($false, 'Local\MoonlightPiUsbHelper')
+$mutex = New-Object System.Threading.Mutex($false, 'Local\MoonboxPiUsbHelper')
 if (-not $mutex.WaitOne(0)) { exit }
 
 # ---------------------------------------------------------------------------
@@ -158,7 +158,7 @@ function Invoke-MdnsQuery([string]$Address, [string[]]$Labels, [int]$Type) {
 # it doesn't answer, and then the standard mode is used).
 function Get-PiReceiveModes([string]$Address) {
     $modes = @{}
-    $ptr = Invoke-MdnsQuery $Address @('_moonlight-usb', '_tcp', 'local') 12
+    $ptr = Invoke-MdnsQuery $Address @('_moonbox-usb', '_tcp', 'local') 12
     $rec = if ($ptr) { $ptr.Records | Where-Object { $_.Type -eq 12 } | Select-Object -First 1 }
     if (-not $rec) { return $modes }
     $txt = Invoke-MdnsQuery $Address (Read-DnsName $ptr.Data $rec.Start) 16

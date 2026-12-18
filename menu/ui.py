@@ -1,4 +1,4 @@
-"""Drawing helpers and widgets for the Moonlight Pi menu.
+"""Drawing helpers and widgets for the Moonbox Pi menu.
 
 Everything is drawn on a 1920x1080 canvas; the display scales it to the TV.
 """

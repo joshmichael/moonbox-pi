@@ -15,7 +15,7 @@ and Xbox controllers (360, One and Series, and controllers that work like them).
 The Xbox copies (xbox_copy.py) read controllers on the PC with the same
 reader, and the whole reports of PlayStation and Switch Pro controllers.
 
-Installed by moonlight-pi-setup.
+Installed by moonbox-pi.
 """
 import os
 import select
@@ -359,7 +359,7 @@ class Keyboard:
                 fcntl.ioctl(self.fd, UI_SET_KEYBIT, code)
             # struct uinput_user_dev: name, id (bus, vendor, product, version),
             # ff_effects_max, and four arrays of 64 axis values (unused).
-            os.write(self.fd, struct.pack('<80sHHHHI', b'Moonlight Pi controller shortcut',
+            os.write(self.fd, struct.pack('<80sHHHHI', b'Moonbox Pi controller shortcut',
                                           BUS_VIRTUAL, 0, 0, 1, 0) + bytes(4 * 64 * 4))
             fcntl.ioctl(self.fd, UI_DEV_CREATE)
         except OSError:

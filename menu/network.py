@@ -11,7 +11,7 @@ import uuid
 
 log = logging.getLogger(__name__)
 
-HOTSPOT_NAME = 'moonlight-setup-hotspot'
+HOTSPOT_NAME = 'moonbox-setup-hotspot'
 
 
 class NetworkError(Exception):

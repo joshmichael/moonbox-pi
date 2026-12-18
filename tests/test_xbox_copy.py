@@ -64,10 +64,10 @@ class DecoderTests(unittest.TestCase):
 
 class MessageTests(unittest.TestCase):
     def test_parse(self):
-        self.assertEqual(xbox_copy.parse_message(b'moonlight-pi-setup secure-screen 1 secure=1 host=PC'),
+        self.assertEqual(xbox_copy.parse_message(b'moonbox-pi secure-screen 1 secure=1 host=PC'),
                          ('secure-screen', {'secure': '1', 'host': 'PC'}))
-        self.assertEqual(xbox_copy.parse_message(b'moonlight-pi-setup hello 1'), ('hello', {}))
-        self.assertIsNone(xbox_copy.parse_message(b'moonlight-pi-setup secure-screen 2 secure=1'))
+        self.assertEqual(xbox_copy.parse_message(b'moonbox-pi hello 1'), ('hello', {}))
+        self.assertIsNone(xbox_copy.parse_message(b'moonbox-pi secure-screen 2 secure=1'))
         self.assertIsNone(xbox_copy.parse_message(b'something else'))
         self.assertIsNone(xbox_copy.parse_message(b'\xff\xfe'))
 
@@ -227,12 +227,12 @@ class DeviceTests(unittest.TestCase):
             fcntl.ioctl(fd, xbox_copy.UI_ABS_SETUP, struct.pack('H2x6i', code, 128 if hi == 255 and code not in (2, 5)
                                                                 else 0, lo, hi, 0, 0, 0))
         fcntl.ioctl(fd, xbox_copy.UI_DEV_SETUP, struct.pack('HHHH80sI', 0x06, 0x1234, 0x5678, 1,
-                                                            b'Test pad (moonlight-pi-setup tests)', 0))
+                                                            b'Test pad (moonbox-pi tests)', 0))
         fcntl.ioctl(fd, xbox_copy.UI_DEV_CREATE)
         for _ in range(50):
             found = [os.path.basename(os.path.dirname(os.path.dirname(f))) for f in
                      glob.glob('/sys/class/input/event*/device/name')
-                     if xbox_copy._read(f) == 'Test pad (moonlight-pi-setup tests)']
+                     if xbox_copy._read(f) == 'Test pad (moonbox-pi tests)']
             if found and os.access('/dev/input/' + found[0], os.R_OK):
                 return fd, '/dev/input/' + found[0]
             time.sleep(0.05)
@@ -267,7 +267,7 @@ class DeviceTests(unittest.TestCase):
         try:
             time.sleep(0.2)
             found = [os.path.dirname(f) for f in glob.glob('/sys/class/input/input*/phys')
-                     if xbox_copy._read(f) == 'moonlight-xbox-copy/3']
+                     if xbox_copy._read(f) == 'moonbox-xbox-copy/3']
             self.assertEqual(len(found), 1)
             self.assertEqual(xbox_copy._read(found[0] + '/id/vendor'), '045e')
             self.assertEqual(xbox_copy._read(found[0] + '/id/product'), '028e')

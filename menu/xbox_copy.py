@@ -24,7 +24,7 @@ How it works:
     PC. A controller that moves to the PC while a screen is up keeps its copy.
   - Nothing is read while no screen is up, so it costs nothing during games.
 
-Run as root by moonlight-xbox-copy.service (`xbox_copy.py serve`). Also:
+Run as root by moonbox-xbox-copy.service (`xbox_copy.py serve`). Also:
   xbox_copy.py status          what the service last reported
   xbox_copy.py controllers     the controllers connected now, and whether each gets a copy
   xbox_copy.py capture [--raw] [--seconds N]
@@ -32,7 +32,7 @@ Run as root by moonlight-xbox-copy.service (`xbox_copy.py serve`). Also:
   xbox_copy.py serve --force-secure
                                acts as if the PC were showing a sign-in screen (for testing)
 
-Installed by moonlight-pi-setup.
+Installed by moonbox-pi.
 """
 import fcntl
 import glob
@@ -55,13 +55,13 @@ SECURE_SECONDS = 3.0            # a screen counts as up this long after the PC l
 MAX_COPIES = 4
 STEP_SECONDS = 1.0
 MISSING_SECONDS = 3.0           # a copy stays this long after its controller disappears
-STATUS = '/run/moonlight-xbox-copy/status.json'
+STATUS = '/run/moonbox-xbox-copy/status.json'
 SYS_INPUT = '/sys/class/input'
 USBIP_HOST = '/sys/bus/usb/drivers/usbip-host'
-USB_SHARING_SERVICE = '/etc/systemd/system/moonlight-usb-sharing.service'
+USB_SHARING_SERVICE = '/etc/systemd/system/moonbox-usb-sharing.service'
 UINPUT = '/dev/uinput'
-COPY_PHYS = 'moonlight-xbox-copy'
-MAGIC = 'moonlight-pi-setup'
+COPY_PHYS = 'moonbox-xbox-copy'
+MAGIC = 'moonbox-pi'
 
 # Linux input codes (linux/input-event-codes.h).
 EV_SYN, EV_KEY, EV_ABS = 0, 1, 3
@@ -405,12 +405,12 @@ class InputSource:
 
 
 # ---------------------------------------------------------------------------
-# Messages from the PC's service (UDP). Plain text, "moonlight-pi-setup KIND 1"
+# Messages from the PC's service (UDP). Plain text, "moonbox-pi KIND 1"
 # then key=value words:
 #   secure-screen: secure=1 or 0, host=the PC's name (every second while a
 #                  screen is up, every 5 seconds otherwise, and at once when it changes)
 #   hello:         asks the Pi to say who it is (the PC finds the Pi this way):
-#                  it answers "moonlight-pi-setup pi 1 name=... tailscale=..."
+#                  it answers "moonbox-pi pi 1 name=... tailscale=..."
 # ---------------------------------------------------------------------------
 def parse_message(data):
     """(kind, {key: value}) or None."""

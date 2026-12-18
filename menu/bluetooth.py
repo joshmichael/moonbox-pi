@@ -15,7 +15,7 @@ import time
 log = logging.getLogger(__name__)
 
 SYS_BT = '/sys/class/bluetooth'
-BT_CONFIG = '/var/lib/moonlight-pi-setup/bluetooth.conf'    # written by the settings helper
+BT_CONFIG = '/var/lib/moonbox-pi/bluetooth.conf'    # written by the settings helper
 ADDRESS_RE = re.compile(r'^([0-9A-F]{2}:){5}[0-9A-F]{2}$')
 USB_INTERFACE_RE = re.compile(r'^\d+-[\d.]+:\d+\.\d+$')
 
@@ -26,7 +26,7 @@ BATTERY = 'org.bluez.Battery1'
 PROPS = 'org.freedesktop.DBus.Properties'
 OBJECT_MANAGER = 'org.freedesktop.DBus.ObjectManager'
 AGENT_MANAGER = 'org.bluez.AgentManager1'
-AGENT_PATH = '/org/moonlightpi/agent'
+AGENT_PATH = '/org/moonboxpi/agent'
 
 GAMEPAD_WORDS = ('controller', 'gamepad', 'joystick', 'xbox', 'dualsense', 'dualshock',
                  'joy-con', '8bitdo', 'pro controller', 'stadia')

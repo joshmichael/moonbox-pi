@@ -1,4 +1,4 @@
-# Moonlight Pi Setup
+# Moonbox Pi
 
 Turns a **Raspberry Pi 5** into a [Moonlight](https://moonlight-stream.org) game-streaming box for your TV. It boots straight into Moonlight, with hardware HEVC decoding, HDR and surround sound, and has a menu on the TV for controllers, Wi-Fi and settings, so you rarely need a keyboard.
 
@@ -23,7 +23,7 @@ Tested on a Pi 5 over wired Ethernet: 2560×1440 at 60 fps, HEVC 10-bit HDR, 5.1
 On the Pi, over SSH, as your normal user:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/joshmichael/moonlight-pi-setup/main/moonlight-pi-setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/joshmichael/moonbox-pi/main/moonbox-pi.sh | bash
 ```
 
 It shows what it will do, asks to go ahead, installs everything and offers to restart. On first start, **Quick setup** on the TV asks about speakers, Wi-Fi, USB sharing and Tailscale (you can skip it). Then pair Moonlight with your PC as usual.
@@ -33,7 +33,7 @@ It shows what it will do, asks to go ahead, installs everything and offers to re
 Optional (Windows): for USB sharing, sign-in screens and Tailscale, run this in PowerShell on the PC, as your normal user:
 
 ```powershell
-irm https://raw.githubusercontent.com/joshmichael/moonlight-pi-setup/main/windows/moonlight-pc-setup.ps1 | iex
+irm https://raw.githubusercontent.com/joshmichael/moonbox-pi/main/windows/moonbox-pc-setup.ps1 | iex
 ```
 
 It asks about each part, finds the Pi on your network, and asks Windows for permission when it needs it. Run it again to repair or remove anything.
@@ -70,10 +70,10 @@ When the Pi shuts down, it ends the stream on your PC (and closes the game), so 
 | What | Where |
 |---|---|
 | Moonlight | `/tmp/moonlight.log` |
-| TV menu | `/tmp/moonlight-menu.log` |
-| Setup runs | `~/.local/share/moonlight-pi-setup/` |
-| USB sharing | `journalctl -u moonlight-usb-sharing` |
-| Sign-in screens | `journalctl -u moonlight-xbox-copy` (PC: `%ProgramData%\moonlight-pi-setup\secure-screen.log`) |
+| TV menu | `/tmp/moonbox-menu.log` |
+| Setup runs | `~/.local/share/moonbox-pi/` |
+| USB sharing | `journalctl -u moonbox-usb-sharing` |
+| Sign-in screens | `journalctl -u moonbox-xbox-copy` (PC: `%ProgramData%\moonbox-pi\secure-screen.log`) |
 
 - **No sound or no surround**: sound follows the HDMI port with a screen. To pass surround through a TV to a receiver, the TV needs eARC; otherwise connect the Pi to the receiver. `speaker-test -c 6 -t wav -l 1` tests 5.1.
 - **Stutter**: check `ethtool eth0` says 1000Mb/s Full, and lower Moonlight's bitrate.
@@ -82,7 +82,7 @@ When the Pi shuts down, it ends the stream on your PC (and closes the game), so 
 
 ## Updating and uninstalling
 
-Update from the TV (**Settings → Updates**) or run the install command again. To uninstall, use **Settings → Uninstall this setup** on the TV, or run `~/.local/share/moonlight-pi-setup/moonlight-pi-setup.sh --uninstall`. It puts the Pi back the way it was; run the PC setup again to remove its parts from the PC.
+Update from the TV (**Settings → Updates**) or run the install command again. To uninstall, use **Settings → Uninstall this setup** on the TV, or run `~/.local/share/moonbox-pi/moonbox-pi.sh --uninstall`. It puts the Pi back the way it was; run the PC setup again to remove its parts from the PC.
 
 ## Limitations
 
@@ -92,4 +92,4 @@ Update from the TV (**Settings → Updates**) or run the install command again. 
 
 ## Licence
 
-MIT. Please [open an issue](https://github.com/joshmichael/moonlight-pi-setup/issues) if something doesn't work. Moonlight, Tailscale, usbip-win2 and the Linux USB/IP tools are separate projects with their own licences.
+MIT. Please [open an issue](https://github.com/joshmichael/moonbox-pi/issues) if something doesn't work. Moonlight, Tailscale, usbip-win2 and the Linux USB/IP tools are separate projects with their own licences.

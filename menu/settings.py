@@ -1,6 +1,6 @@
-"""The menu's settings: read and changed through moonlight-settings.
+"""The menu's settings: read and changed through moonbox-settings.
 
-moonlight-settings is the root-owned helper that the setup script uses too, so
+moonbox-settings is the root-owned helper that the setup script uses too, so
 each setting is applied in one place. The menu runs it with sudo (a sudoers
 rule allows exactly that helper without a password) for the settings that
 need it.
@@ -19,16 +19,16 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-HELPER = '/usr/local/lib/moonlight-pi-setup/moonlight-settings'
-STATE_FILE = os.path.expanduser('~/.local/share/moonlight-pi-setup/state')
+HELPER = '/usr/local/lib/moonbox-pi/moonbox-settings'
+STATE_FILE = os.path.expanduser('~/.local/share/moonbox-pi/state')
 MOONLIGHT_CONF = os.path.expanduser('~/.config/Moonlight Game Streaming Project/Moonlight.conf')
 CMDLINE = '/boot/firmware/cmdline.txt'
 COUNTRIES = '/usr/share/zoneinfo/iso3166.tab'
 ZONES = '/usr/share/zoneinfo/zone1970.tab'
-LATEST_SCRIPT_URL = 'https://raw.githubusercontent.com/joshmichael/moonlight-pi-setup/main/moonlight-pi-setup.sh'
-PC_SETUP_COMMAND = ('irm https://raw.githubusercontent.com/joshmichael/moonlight-pi-setup/main/windows/'
-                    'moonlight-pc-setup.ps1 | iex')
-PC_SETUP_URL = 'https://github.com/joshmichael/moonlight-pi-setup#setting-up-the-gaming-pc'
+LATEST_SCRIPT_URL = 'https://raw.githubusercontent.com/joshmichael/moonbox-pi/main/moonbox-pi.sh'
+PC_SETUP_COMMAND = ('irm https://raw.githubusercontent.com/joshmichael/moonbox-pi/main/windows/'
+                    'moonbox-pc-setup.ps1 | iex')
+PC_SETUP_URL = 'https://github.com/joshmichael/moonbox-pi#setting-up-the-gaming-pc'
 
 TAILSCALE_V4 = ipaddress.ip_network('100.64.0.0/10')
 HOST_OS = ('windows', 'linux', 'macos')       # where a streaming host can run

@@ -1,12 +1,12 @@
-// moonlight-secure-screen.cs
+// moonbox-secure-screen.cs
 //
-// The "Moonlight Pi secure screens" Windows service. The moonlight-pi-setup PC
-// setup (moonlight-pc-setup.ps1) compiles it with the C# compiler that comes
+// The "Moonbox Pi secure screens" Windows service. The moonbox-pi PC
+// setup (moonbox-pc-setup.ps1) compiles it with the C# compiler that comes
 // with Windows (.NET Framework 4), installs it in Program Files, and Windows
 // runs it from the moment it starts, so it also works on the sign-in screen
 // after a restart, before anyone has signed in.
 //
-// It tells your Moonlight Pi when Windows shows its lock screen, its sign-in
+// It tells your Moonbox Pi when Windows shows its lock screen, its sign-in
 // screen or a UAC prompt. While it does, and the Pi is streaming to this PC,
 // the Pi adds an Xbox copy of each controller that isn't an Xbox controller
 // (Windows only lets Xbox controllers use those screens), and removes the
@@ -25,10 +25,10 @@
 // changes in the Windows firewall.
 //
 // Its settings (the Pis it knows) are in
-// %ProgramData%\moonlight-pi-setup\secure-screen.conf, and it keeps a short log
+// %ProgramData%\moonbox-pi\secure-screen.conf, and it keeps a short log
 // of what changed in secure-screen.log there.
 //
-// For testing: moonlight-secure-screen.exe --console [--data FOLDER], from an
+// For testing: moonbox-secure-screen.exe --console [--data FOLDER], from an
 // administrator prompt (otherwise Windows won't tell it about those screens).
 
 using System;
@@ -46,11 +46,11 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace MoonlightPiSetup
+namespace MoonboxPi
 {
     public class SecureScreenAgent : ServiceBase
     {
-        public const string Name = "MoonlightPiSecureScreens";
+        public const string Name = "MoonboxPiSecureScreens";
         const int Port = 3241;
         const int UpEveryMs = 1000;         // messages while a screen is up
         const int IdleEveryMs = 5000;       // and otherwise
@@ -102,7 +102,7 @@ namespace MoonlightPiSetup
         static int Main(string[] args)
         {
             string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                                      "moonlight-pi-setup");
+                                      "moonbox-pi");
             bool console = false;
             for (int i = 0; i < args.Length; i++)
             {
@@ -195,7 +195,7 @@ namespace MoonlightPiSetup
             try
             {
                 var sb = new StringBuilder();
-                sb.AppendLine("# The Moonlight Pis this PC tells about its sign-in and UAC screens:");
+                sb.AppendLine("# The Moonbox Pis this PC tells about its sign-in and UAC screens:");
                 sb.AppendLine("# name, home address, Tailscale address (- if none). Kept up to date by the service.");
                 foreach (var pi in pis)
                     sb.AppendLine(pi.Name + " " + pi.Address + " " + (pi.Tailscale.Length > 0 ? pi.Tailscale : "-"));
@@ -358,7 +358,7 @@ namespace MoonlightPiSetup
         }
 
         static readonly Regex AnswerRe = new Regex(
-            @"^moonlight-pi-setup pi 1(?: name=(?<name>[A-Za-z0-9._-]{1,63}))?(?: tailscale=(?<ts>100\.[0-9.]{3,11}))?\s*$");
+            @"^moonbox-pi pi 1(?: name=(?<name>[A-Za-z0-9._-]{1,63}))?(?: tailscale=(?<ts>100\.[0-9.]{3,11}))?\s*$");
 
         // Reads the Pis' answers to "hello", and remembers any new Pi or address.
         // Returns whether anything changed.
@@ -406,7 +406,7 @@ namespace MoonlightPiSetup
         {
             try { Directory.CreateDirectory(dataDir); } catch (Exception) { }
             Log("Started");
-            string message = "moonlight-pi-setup secure-screen 1 secure={0} host=" +
+            string message = "moonbox-pi secure-screen 1 secure={0} host=" +
                              Regex.Replace(Environment.MachineName, "[^A-Za-z0-9._-]", "");
             udp = new UdpClient(0);
             udp.EnableBroadcast = true;
@@ -455,7 +455,7 @@ namespace MoonlightPiSetup
                 if ((now - lastHello).TotalMilliseconds >= HelloEveryMs)
                 {
                     lastHello = now;
-                    Send("moonlight-pi-setup hello 1", targets);
+                    Send("moonbox-pi hello 1", targets);
                 }
 
                 if (up != secure || (now - lastSent).TotalMilliseconds >= (up ? UpEveryMs : IdleEveryMs) - 100)
