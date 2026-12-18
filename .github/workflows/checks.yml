@@ -1,0 +1,69 @@
+# Checks that GitHub runs on every push to main and on every pull request.
+# They catch typing mistakes, broken scripts and missing files. They can't test
+# anything that needs the Pi itself, controllers, a TV or Windows' sign-in
+# screens: that still needs testing by hand.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # the "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  pi:
+    name: Pi side (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'   # the version Raspberry Pi OS (Trixie) has
+
+      - name: Shell scripts parse
+        run: bash -n moonbox-pi.sh menu/moonbox-settings.sh
+
+      - name: ShellCheck
+        run: shellcheck moonbox-pi.sh menu/moonbox-settings.sh
+
+      - name: Python files compile
+        run: python -m py_compile menu/*.py tests/*.py
+
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+
+  pc:
+    name: PC side (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Windows PowerShell 5.1, the one the PC setup runs in.
+      - name: PowerShell scripts parse
+        shell: powershell
+        run: |
+          $failed = $false
+          foreach ($f in Get-ChildItem windows\*.ps1) {
+              $tokens = $null; $errors = $null
+              [void][Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors)
+              foreach ($e in $errors) {
+                  Write-Host "::error file=windows/$($f.Name),line=$($e.Extent.StartLineNumber)::$($e.Message)"
+                  $failed = $true
+              }
+              if (-not $errors) { Write-Host "OK  windows/$($f.Name)" }
+          }
+          if ($failed) { exit 1 }
+
+      # The same compiler and options the PC setup uses, so C# that's too new
+      # for Windows' built-in compiler fails here first.
+      - name: Sign-in screen service compiles
+        shell: powershell
+        run: |
+          $csc = Join-Path ([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()) 'csc.exe'
+          & $csc /nologo /optimize /target:exe "/out:$env:RUNNER_TEMP\moonbox-secure-screen.exe" `
+              /r:System.Management.dll /r:System.ServiceProcess.dll windows\moonbox-secure-screen.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
