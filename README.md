@@ -1,6 +1,6 @@
 # Moonbox Pi
 
-Turns a **Raspberry Pi 5** into a [Moonlight](https://moonlight-stream.org) game-streaming box for your TV. It boots straight into Moonlight, with hardware HEVC decoding, HDR and surround sound, and has a menu on the TV for controllers, Wi-Fi and settings, so you rarely need a keyboard.
+Turns a **Raspberry Pi 5** into a [Moonlight](https://moonlight-stream.org) game-streaming box for your TV. It boots straight into Moonlight, with hardware HEVC decoding, HDR and surround sound, and has a menu on the TV for controllers, Wi-Fi and settings, so you should never need a keyboard.
 
 ![The TV menu](docs/tv-menu.png)
 
@@ -8,15 +8,15 @@ Turns a **Raspberry Pi 5** into a [Moonlight](https://moonlight-stream.org) game
 - **Controllers**: pair Bluetooth controllers from the TV, with battery levels.
 - **USB sharing**: controllers and headsets plugged into the Pi work on your PC as if plugged into it (DualSense haptics included).
 - **Sign-in screens**: PlayStation and other controllers work on Windows' lock screen, sign-in screen and UAC prompts.
-- **Away from home** over Tailscale, Wi-Fi setup from your phone, surround sound, and updates from the TV.
+- **Away from home** streaming over Tailscale and Wi-Fi setup from your phone.
 
 Tested on a Pi 5 over wired Ethernet: 2560×1440 at 60 fps, HEVC 10-bit HDR, 5.1 surround, no dropped frames.
 
 ## What you need
 
 - A **Raspberry Pi 5** with **Raspberry Pi OS Lite (64-bit)** (Debian 13 "Trixie"), with SSH turned on in Raspberry Pi Imager.
-- A gaming PC running [Sunshine](https://github.com/LizardByte/Sunshine), [Apollo](https://github.com/ClassicOldSong/Apollo) or [Vibepollo](https://github.com/Nonary/Vibepollo).
-- Wired Ethernet is recommended; Wi-Fi works too.
+- A gaming PC running [Sunshine](https://github.com/LizardByte/Sunshine), [Apollo](https://github.com/ClassicOldSong/Apollo) or [Vibepollo](https://github.com/Nonary/Vibepollo) (I currently reccomend Vibepollo).
+- Wired Ethernet is recommended; Wi-Fi works too. If you use the Pi over Wi-Fi (especially 2.4 GHz Wi-Fi) I recommend using an external Bluetooth adapter, because the Pi uses the same chip for both Bluetooth and Wi-Fi and they can compete for resources.
 
 ## Install
 
@@ -40,7 +40,7 @@ It asks about each part, finds the Pi on your network, and asks Windows for perm
 
 ### Recommended Moonlight settings
 
-**HEVC** (the Pi 5 decodes it in hardware, but not H.264), your TV's resolution or 1440p, 60 FPS, 50–100 Mbit/s on Ethernet, V-Sync on. Audio is set to match your speakers.
+**HEVC** (the Pi 5 decodes it in hardware, but not H.264), your TV's resolution or 1440p, 60 FPS, 50–100 Mbit/s on Ethernet, V-Sync on. Audio is set to match your speakers (please set audio settings in the moonbox menu, not in moonlight settings).
 
 ## Using it
 
@@ -55,7 +55,7 @@ While you stream, USB devices plugged into the Pi go to your PC with USB/IP ([us
 
 ### Controllers on sign-in screens
 
-Windows' lock screen, sign-in screen and UAC prompts only work with Xbox controllers. While one is up during a stream, every other controller also shows up on the PC as an Xbox controller that copies it, so you can type your PIN or press Yes. Your controller itself isn't changed, and the copy goes when the screen does. It's on by default (**Controllers → Sign-in screens**) and needs the PC setup above.
+Windows' lock screen, sign-in screen and UAC prompts currently only work with Xbox controllers. While one is up during a stream, every other controller also shows up on the PC as an Xbox controller that copies it, so you can type your PIN or press Yes. Your controller itself isn't changed, and the copy goes when the screen does. It's on by default (**Controllers → Sign-in screens**) and needs the PC setup above.
 
 ### Away from home
 
@@ -86,7 +86,7 @@ Update from the TV (**Settings → Updates**) or run the install command again. 
 
 ## Limitations
 
-- Raspberry Pi 5 with Raspberry Pi OS Lite only. 7.1 audio is experimental, and the Pi 5 has no VRR.
+- Raspberry Pi 5 with Raspberry Pi OS Lite only. 7.1 audio is experimental as I don't have a 7.1 system to test it with, and the Pi 5 has no VRR.
 - USB sharing and sign-in screens need a Windows PC. A few USB devices don't work with usbip-win2.
 - A Switch Pro controller sent to the PC by USB sharing only gets a sign-in copy while Steam is running there: set it to Never in USB sharing to keep it on the Pi.
 
